@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closira — Bloom Aesthetics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --border: #e8e4df;
+  --text: #1a1714;
+  --muted: #8a8078;
+  --accent: #c9a96e;
+  --accent-soft: #f5ede0;
+  --agent-bg: #f2ede8;
+  --user-bg: #1a1714;
+  --user-text: #faf9f7;
+  --escalated: #e8d5c4;
+  --escalated-text: #7a4a2a;
+  --summary-bg: #eef5ee;
+  --summary-text: #2a4a2a;
+  --radius: 16px;
+  --radius-sm: 8px;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+header {
+  width: 100%;
+  max-width: 680px;
+  padding: 28px 24px 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  background: var(--text);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--accent);
+}
+
+.header-text h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.header-text p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.stage-pill {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.stage-pill.escalated {
+  background: var(--escalated);
+  color: var(--escalated-text);
+}
+
+.stage-pill.summary {
+  background: var(--summary-bg);
+  color: var(--summary-text);
+}
+
+.chat-container {
+  width: 100%;
+  max-width: 680px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 0;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+  animation: fadeUp 0.25s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.agent { align-self: flex-start; }
+.message.user { align-self: flex-end; }
+
+.bubble {
+  padding: 13px 16px;
+  border-radius: var(--radius);
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+.agent .bubble {
+  background: var(--agent-bg);
+  color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+
+.user .bubble {
+  background: var(--user-bg);
+  color: var(--user-text);
+  border-bottom-right-radius: 4px;
+  font-weight: 400;
+}
+
+.bubble.escalated-bubble {
+  background: var(--escalated);
+  color: var(--escalated-text);
+  border: 1px solid #d4b89a;
+}
+
+.bubble.summary-bubble {
+  background: var(--summary-bg);
+  color: var(--summary-text);
+  border: 1px solid #b8d4b8;
+  white-space: pre-line;
+  font-size: 0.83rem;
+  line-height: 1.7;
+}
+
+.meta {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 4px;
+  padding: 0 4px;
+}
+
+.message.user .meta { text-align: right; }
+
+.escalation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--escalated-text);
+  background: var(--escalated);
+  padding: 3px 8px;
+  border-radius: 100px;
+  margin-top: 4px;
+  letter-spacing: 0.03em;
+}
+
+.typing {
+  display: flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 18px;
+  background: var(--agent-bg);
+  border-radius: var(--radius);
+  border-bottom-left-radius: 4px;
+  animation: fadeUp 0.2s ease both;
+}
+
+.typing span {
+  width: 6px;
+  height: 6px;
+  background: var(--muted);
+  border-radius: 50%;
+  animation: bounce 1.2s infinite ease;
+}
+
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
+}
+
+.collected-panel {
+  width: 100%;
+  max-width: 680px;
+  padding: 0 24px;
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.3s ease;
+}
+
+.collected-panel.visible {
+  max-height: 200px;
+}
+
+.collected-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.collected-inner h4 {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.collected-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.collected-tag {
+  font-size: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  padding: 3px 10px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+}
+
+.collected-tag span {
+  color: var(--muted);
+  font-weight: 300;
+}
+
+.input-area {
+  width: 100%;
+  max-width: 680px;
+  padding: 12px 24px 28px;
+  background: var(--bg);
+  position: sticky;
+  bottom: 0;
+}
+
+.input-wrap {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 10px 10px 16px;
+  transition: border-color 0.2s ease;
+}
+
+.input-wrap:focus-within {
+  border-color: var(--accent);
+}
+
+textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  resize: none;
+  max-height: 120px;
+  line-height: 1.5;
+  padding: 2px 0;
+}
+
+textarea::placeholder { color: var(--muted); }
+
+button#send {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+button#send:hover { background: #2d2a26; }
+button#send:active { transform: scale(0.95); }
+button#send:disabled { background: var(--border); cursor: not-allowed; }
+
+button#send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.session-end-banner {
+  width: 100%;
+  max-width: 680px;
+  padding: 0 24px 8px;
+  display: none;
+}
+
+.session-end-banner.visible { display: block; }
+
+.session-end-inner {
+  text-align: center;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.session-end-inner button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  header { padding: 20px 16px 0; }
+  .chat-container { padding: 16px 16px 0; }
+  .input-area { padding: 10px 16px 20px; }
+  .collected-panel { padding: 0 16px; }
+  .session-end-banner { padding: 0 16px 8px; }
+  .message { max-width: 92%; }
+  .bubble { font-size: 0.875rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 7 5 12s3 8 7 10c4-2 7-5 7-10S16 2 12 2z"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>Bloom Aesthetics</h1>
+    <p>Powered by Closira · AI Support</p>
+  </div>
+  <div class="stage-pill" id="stagePill">Connecting…</div>
+</header>
+
+<div class="chat-container">
+  <div class="messages" id="messages"></div>
+</div>
+
+<div class="collected-panel" id="collectedPanel">
+  <div class="collected-inner">
+    <h4>Collected Info</h4>
+    <div class="collected-items" id="collectedItems"></div>
+  </div>
+</div>
+
+<div class="session-end-banner" id="sessionEndBanner">
+  <div class="session-end-inner">
+    Session ended.
+    <br>
+    <button onclick="resetSession()">Start a new conversation</button>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-wrap">
+    <textarea id="input" placeholder="Type your message…" rows="1"></textarea>
+    <button id="send" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:8000";
+let sessionId = null;
+let sessionEnded = false;
+
+const messagesEl = document.getElementById("messages");
+const inputEl = document.getElementById("input");
+const sendBtn = document.getElementById("send");
+const stagePill = document.getElementById("stagePill");
+const collectedPanel = document.getElementById("collectedPanel");
+const collectedItems = document.getElementById("collectedItems");
+const sessionEndBanner = document.getElementById("sessionEndBanner");
+
+const STAGE_LABELS = {
+  FAQ_ANSWERING: "FAQ",
+  LEAD_QUALIFICATION: "Lead Qual",
+  ESCALATED: "Escalated",
+  SUMMARY: "Summary",
+};
+
+function setStage(stage) {
+  stagePill.textContent = STAGE_LABELS[stage] || stage;
+  stagePill.className = "stage-pill";
+  if (stage === "ESCALATED") stagePill.classList.add("escalated");
+  if (stage === "SUMMARY") stagePill.classList.add("summary");
+}
+
+function appendMessage(role, text, type = "normal") {
+  const wrap = document.createElement("div");
+  wrap.className = `message ${role}`;
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  if (type === "escalated") bubble.classList.add("escalated-bubble");
+  if (type === "summary") bubble.classList.add("summary-bubble");
+  bubble.textContent = text;
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(meta);
+  messagesEl.appendChild(wrap);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return wrap;
+}
+
+function showTyping() {
+  const el = document.createElement("div");
+  el.className = "typing";
+  el.id = "typing";
+  el.innerHTML = "<span></span><span></span><span></span>";
+  messagesEl.appendChild(el);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function removeTyping() {
+  document.getElementById("typing")?.remove();
+}
+
+function updateCollected(data) {
+  const entries = Object.entries(data);
+  if (!entries.length) return;
+  collectedPanel.classList.add("visible");
+  collectedItems.innerHTML = entries.map(([k, v]) =>
+    `<div class="collected-tag"><span>${k}:</span> ${v}</div>`
+  ).join("");
+}
+
+function endSession() {
+  sessionEnded = true;
+  sendBtn.disabled = true;
+  inputEl.disabled = true;
+  sessionEndBanner.classList.add("visible");
+}
+
+async function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text || sessionEnded) return;
+
+  inputEl.value = "";
+  inputEl.style.height = "auto";
+  sendBtn.disabled = true;
+  appendMessage("user", text);
+  showTyping();
+
+  try {
+    const res = await fetch(`${API}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, message: text }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      removeTyping();
+      appendMessage("agent", err.detail || "Something went wrong.", "escalated");
+      endSession();
+      return;
+    }
+
+    const data = await res.json();
+    sessionId = data.session_id;
+    removeTyping();
+    setStage(data.stage);
+
+    const bubbleType = data.stage === "ESCALATED" ? "escalated" : data.stage === "SUMMARY" ? "summary" : "normal";
+    appendMessage("agent", data.message, bubbleType);
+
+    if (data.escalation?.triggered) {
+      const tagWrap = document.createElement("div");
+      tagWrap.className = "message agent";
+      tagWrap.innerHTML = `<div class="escalation-tag">⚠ Handed off — ${data.escalation.reason}</div>`;
+      messagesEl.appendChild(tagWrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      endSession();
+    }
+
+    if (data.stage === "SUMMARY") {
+      endSession();
+    }
+
+    if (data.collected && Object.keys(data.collected).length) {
+      updateCollected(data.collected);
+    }
+  } catch (e) {
+    removeTyping();
+    appendMessage("agent", "Unable to reach the server. Make sure the backend is running.", "escalated");
+  }
+
+  sendBtn.disabled = false;
+}
+
+function resetSession() {
+  sessionId = null;
+  sessionEnded = false;
+  messagesEl.innerHTML = "";
+  collectedItems.innerHTML = "";
+  collectedPanel.classList.remove("visible");
+  sessionEndBanner.classList.remove("visible");
+  stagePill.textContent = "Connecting…";
+  stagePill.className = "stage-pill";
+  sendBtn.disabled = false;
+  inputEl.disabled = false;
+  greet();
+}
+
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+});
+
+async function greet() {
+  showTyping();
+  await new Promise(r => setTimeout(r, 600));
+  removeTyping();
+  const msg = "Hi there! I'm Aria, your assistant at Bloom Aesthetics Clinic. How can I help you today?";
+  appendMessage("agent", msg);
+  setStage("FAQ_ANSWERING");
+}
+
+greet();
+</script>
+</body>
+</html>

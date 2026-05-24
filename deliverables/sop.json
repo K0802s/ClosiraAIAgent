@@ -1,0 +1,65 @@
+{
+  "business": {
+    "name": "Bloom Aesthetics Clinic",
+    "hours": "Monday to Saturday, 9am to 7pm",
+    "closed_days": ["Sunday"],
+    "contact": {
+      "booking": "WhatsApp or website",
+      "cancellation_policy": "24 hours notice required for cancellations"
+    }
+  },
+  "services": [
+    {
+      "name": "Botox",
+      "price_from": 200,
+      "currency": "GBP",
+      "notes": "Prices vary by treatment area"
+    },
+    {
+      "name": "Dermal Fillers",
+      "price_from": 250,
+      "currency": "GBP",
+      "notes": "Prices vary by volume and area"
+    },
+    {
+      "name": "Consultation",
+      "price_from": 0,
+      "currency": "GBP",
+      "notes": "Free of charge, no commitment required"
+    }
+  ],
+  "escalation_triggers": [
+    "complaint",
+    "medical question",
+    "pricing negotiation",
+    "more than 2 unanswered questions",
+    "angry or frustrated sentiment",
+    "explicit request to speak to a human"
+  ],
+  "faq": [
+    {
+      "q": "What are your opening hours?",
+      "a": "We are open Monday to Saturday, 9am to 7pm. We are closed on Sundays."
+    },
+    {
+      "q": "How do I book an appointment?",
+      "a": "You can book via WhatsApp or through our website. Consultations are free."
+    },
+    {
+      "q": "What is your cancellation policy?",
+      "a": "We require at least 24 hours notice for cancellations."
+    },
+    {
+      "q": "How much does Botox cost?",
+      "a": "Botox treatments start from £200. The exact price depends on the treatment area."
+    },
+    {
+      "q": "How much do fillers cost?",
+      "a": "Dermal fillers start from £250, depending on the volume and area being treated."
+    },
+    {
+      "q": "Is the consultation free?",
+      "a": "Yes, consultations are completely free with no commitment required."
+    }
+  ]
+}
